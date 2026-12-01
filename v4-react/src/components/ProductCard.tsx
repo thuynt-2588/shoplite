@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom'
+import { useCartStore } from '../stores/cartStore'
 import type { ProductSummary } from '../types'
 
 interface ProductCardProps {
   product: ProductSummary
-  onAddToCart: (product: ProductSummary) => void
 }
 
 const formatPrice = (price: number) =>
@@ -14,7 +14,8 @@ const formatPrice = (price: number) =>
 
 const thumbnailTones = ['bg-[#d6cab8]', 'bg-[#be9e72]', 'bg-[#2e3038]']
 
-function ProductCard({ product, onAddToCart }: ProductCardProps) {
+function ProductCard({ product }: ProductCardProps) {
+  const addToCart = useCartStore((state) => state.addToCart)
   const discountedPrice =
     product.price * (1 - product.discountPercentage / 100)
 
@@ -73,7 +74,7 @@ function ProductCard({ product, onAddToCart }: ProductCardProps) {
 
         <button
           type="button"
-          onClick={() => onAddToCart(product)}
+          onClick={() => addToCart(product)}
           className="relative z-[2] mt-auto inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#15151b] px-3 text-sm font-semibold whitespace-nowrap text-white transition hover:bg-[#ff4438] hover:shadow-[0_8px_22px_rgba(255,68,56,0.35)] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff4438]"
         >
           <svg

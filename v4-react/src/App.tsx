@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import ContactForm from './components/ContactForm'
 import Header from './components/Header'
 import LoginForm from './components/LoginForm'
 import ProductList from './components/ProductList'
 import { useProducts } from './hooks/useProducts'
-import type { CartItem, ProductSummary } from './types'
+import type { ProductSummary } from './types'
 
 type SortOption = 'popular' | 'newest' | 'price-asc' | 'price-desc' | 'rating'
 
@@ -20,12 +21,11 @@ const EMPTY_PRODUCTS: ProductSummary[] = []
 const PRODUCTS_PER_BATCH = 8
 
 function App() {
-  const [searchQuery, setSearchQuery] = useState('')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const searchQuery = searchParams.get('q') ?? ''
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [sortOption, setSortOption] = useState<SortOption>('popular')
   const [visibleProductCount, setVisibleProductCount] = useState(PRODUCTS_PER_BATCH)
-  // Temporary client state; product data is server state managed by useProducts.
-  const [cart, setCart] = useState<CartItem[]>([])
   const {
     data: fetchedProducts,
     isLoading,
@@ -39,8 +39,6 @@ function App() {
     () => [...new Set(products.map((product) => product.category))],
     [products],
   )
-  const cartCount = cart.reduce((total, item) => total + item.quantity, 0)
-
   const filteredProducts = useMemo(() => {
     const query = searchQuery.trim().toLocaleLowerCase()
     const visibleProducts = products.filter((product) => {
@@ -74,7 +72,18 @@ function App() {
   }
 
   const handleSearchChange = (query: string) => {
-    setSearchQuery(query)
+    setSearchParams(
+      (currentParams) => {
+        const nextParams = new URLSearchParams(currentParams)
+        if (query.trim()) {
+          nextParams.set('q', query)
+        } else {
+          nextParams.delete('q')
+        }
+        return nextParams
+      },
+      { replace: true },
+    )
     resetVisibleProducts()
   }
 
@@ -83,34 +92,9 @@ function App() {
     resetVisibleProducts()
   }
 
-  const addToCart = (product: ProductSummary) => {
-    setCart((currentCart) => {
-      const existingItem = currentCart.some((item) => item.id === product.id)
-
-      if (existingItem) {
-        return currentCart.map((item) =>
-          item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item,
-        )
-      }
-
-      return [
-        ...currentCart,
-        {
-          id: product.id,
-          title: product.title,
-          price: product.price,
-          thumbnail: product.thumbnail,
-          stock: product.stock,
-          quantity: 1,
-        },
-      ]
-    })
-  }
-
   return (
     <div id="top" className="min-h-screen bg-[#f7f5f0] text-[#15151b]">
       <Header
-        cartCount={cartCount}
         searchQuery={searchQuery}
         onSearchChange={handleSearchChange}
       />
@@ -325,7 +309,7 @@ function App() {
               </div>
             ) : (
               <>
-                <ProductList products={visibleProducts} onAddToCart={addToCart} />
+                <ProductList products={visibleProducts} />
                 {remainingProductCount > 0 && (
                   <div className="mt-7 flex justify-center sm:mt-9">
                     <button

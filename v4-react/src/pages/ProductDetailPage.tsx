@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import { useProduct } from '../hooks/useProduct'
+import { useCartStore } from '../stores/cartStore'
 
 const formatPrice = (price: number) =>
   new Intl.NumberFormat('en-US', {
@@ -9,6 +10,7 @@ const formatPrice = (price: number) =>
 
 function ProductDetailPage() {
   const { id: productId } = useParams()
+  const addToCart = useCartStore((state) => state.addToCart)
   const id = Number(productId)
   const isValidId =
     productId !== undefined && /^\d+$/.test(productId) && Number.isSafeInteger(id) && id > 0
@@ -124,12 +126,21 @@ function ProductDetailPage() {
                 )}
               </dl>
 
-              <Link
-                to="/"
-                className="mt-6 inline-flex h-11 items-center justify-center rounded-full bg-[#15151b] px-6 text-sm font-semibold text-white transition hover:bg-[#ff4438] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff4438]"
-              >
-                Tiếp tục mua sắm
-              </Link>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => addToCart(product)}
+                  className="inline-flex h-11 items-center justify-center rounded-full bg-[#15151b] px-6 text-sm font-semibold text-white transition hover:bg-[#ff4438] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff4438]"
+                >
+                  Thêm vào giỏ
+                </button>
+                <Link
+                  to="/"
+                  className="inline-flex h-11 items-center justify-center rounded-full border border-[#d9d6cd] px-6 text-sm font-semibold text-[#15151b] transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff4438]"
+                >
+                  ← Quay lại cửa hàng
+                </Link>
+              </div>
             </div>
           </article>
         ) : null}

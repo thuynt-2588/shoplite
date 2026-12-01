@@ -14,7 +14,11 @@ export const useCartStore = create<CartStore>()(
   persist(
     (set) => ({
       items: [],
-      addToCart: (product) =>
+      addToCart: (product) => {
+        const price =
+          Math.round(product.price * (1 - product.discountPercentage / 100) * 100) /
+          100
+
         set((state) => {
           const existingItem = state.items.some((item) => item.id === product.id)
 
@@ -22,7 +26,7 @@ export const useCartStore = create<CartStore>()(
             return {
               items: state.items.map((item) =>
                 item.id === product.id
-                  ? { ...item, quantity: item.quantity + 1 }
+                  ? { ...item, price, quantity: item.quantity + 1 }
                   : item,
               ),
             }
@@ -34,14 +38,15 @@ export const useCartStore = create<CartStore>()(
               {
                 id: product.id,
                 title: product.title,
-                price: product.price * (1 - product.discountPercentage / 100),
+                price,
                 thumbnail: product.thumbnail,
                 stock: product.stock,
                 quantity: 1,
               },
             ],
           }
-        }),
+        })
+      },
       removeFromCart: (productId) =>
         set((state) => ({
           items: state.items.filter((item) => item.id !== productId),

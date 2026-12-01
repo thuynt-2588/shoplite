@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { Link } from 'react-router-dom'
 import { useCartStore } from '../stores/cartStore'
 import type { ProductSummary } from '../types'
@@ -25,7 +26,7 @@ function ProductCard({ product }: ProductCardProps) {
         className={`relative mb-4 aspect-[1/1.15] overflow-hidden rounded-3xl ${thumbnailTones[product.id % thumbnailTones.length]}`}
       >
         <Link
-          to={`/products/${product.id}`}
+          to={`/product/${product.id}`}
           aria-label={`Xem chi tiết ${product.title}`}
           className="absolute inset-0"
         >
@@ -48,7 +49,7 @@ function ProductCard({ product }: ProductCardProps) {
           {product.category}
         </p>
         <h3 className="mb-1.5 line-clamp-2 text-base font-bold leading-[1.35] tracking-[-0.02em] text-[#15151b] transition-colors group-hover:text-[#ff4438]">
-          <Link to={`/products/${product.id}`} className="focus-visible:outline-none">
+          <Link to={`/product/${product.id}`} className="focus-visible:outline-none">
             {product.title}
           </Link>
         </h3>
@@ -98,4 +99,4 @@ function ProductCard({ product }: ProductCardProps) {
   )
 }
 
-export default ProductCard
+export default memo(ProductCard)

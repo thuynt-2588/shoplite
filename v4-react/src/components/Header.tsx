@@ -1,5 +1,6 @@
 import SearchBar from './SearchBar'
 import { useCartStore } from '../stores/cartStore'
+import { Link } from 'react-router-dom'
 
 interface HeaderProps {
   searchQuery: string
@@ -30,8 +31,8 @@ function Header({ searchQuery, onSearchChange }: HeaderProps) {
         </div>
 
         <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
-          <button
-            type="button"
+          <Link
+            to="/cart"
             aria-label={`Giỏ hàng, ${cartCount} sản phẩm, tổng tiền ${formatPrice(cartTotal)}`}
             className="relative grid size-11 shrink-0 place-items-center rounded-full text-[#15151b] transition hover:bg-[#efece4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff4438]"
           >
@@ -55,7 +56,7 @@ function Header({ searchQuery, onSearchChange }: HeaderProps) {
                 {cartCount}
               </span>
             )}
-          </button>
+          </Link>
           <span aria-hidden="true" className="text-sm font-semibold text-[#15151b]">
             {formatPrice(cartTotal)}
           </span>
